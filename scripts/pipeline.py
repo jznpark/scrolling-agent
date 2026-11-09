@@ -39,6 +39,12 @@ RHO_GRID = [round(r, 1) for r in np.arange(0.1, 1.51, 0.1)]
 
 # name -> model overrides ("section.field=value") and training overrides ("field=value")
 CONDITIONS: dict[str, dict[str, list[str]]] = {
+    "speed2": {"set": ["obs.memory=topk", "screen.speeds=(0.5,1.5)"],
+               "train": ["decision_steps=5", "lr_schedule='linear'", "total_timesteps=1000000", "eval_seed=30000"]},
+    "speed2-kappa0.9": {"set": ["obs.memory=topk", "screen.speeds=(0.5,1.5)", "feed.kappa=0.9"],
+                        "train": ["decision_steps=5", "lr_schedule='linear'", "total_timesteps=1000000", "eval_seed=30000"]},
+    "speed2-kappa0.9-2m": {"set": ["obs.memory=topk", "screen.speeds=(0.5,1.5)", "feed.kappa=0.9"],
+                           "train": ["decision_steps=5", "lr_schedule='linear'", "total_timesteps=2000000", "eval_seed=30000"]},
     "base": {"set": [], "train": []},                                   # draft model, full-memory observation
     "topk": {"set": ["obs.memory=topk"], "train": []},                  # draft model, top-10 known items
     "pilot-settings": {"set": [], "train": ["ent_coef=0.01", "n_steps=1024"]},  # 10-15 pilot hyperparameters
@@ -67,11 +73,23 @@ def condition_config(name: str):
 # --- train ------------------------------------------------------------------------------------
 
 
-def train(names: list[str], seeds: list[int], timesteps: int | None, resume: bool = False) -> None:
+def train(names: list[str], seeds: list[int], timesteps: int | None, resume: bool = False,
+          max_parallel: int = 2) -> None:
     # one math thread per process: several runs x 8 env workers oversubscribe the CPU otherwise
     env = {**os.environ, **{k: os.environ.get(k, "1") for k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS",
                                                                  "OPENBLAS_NUM_THREADS")}}
-    procs = []
+    if max_parallel < 1:
+        raise ValueError("max_parallel must be positive")
+    procs, failed = [], []
+
+    def finish(entry):
+        run, proc, fh = entry
+        proc.wait()
+        fh.close()
+        print(f"finished {run} (exit {proc.returncode})", flush=True)
+        if proc.returncode:
+            failed.append(run)
+
     for name in names:
         cond = CONDITIONS[name]
         for seed in seeds:
@@ -84,24 +102,24 @@ def train(names: list[str], seeds: list[int], timesteps: int | None, resume: boo
                 cmd += ["--resume"]  # settings come from the run's config.json
             else:
                 cmd += ["--seed", str(seed)]
-                if timesteps:
-                    cmd += ["--timesteps", str(timesteps)]
                 if cond["set"]:
                     cmd += ["--set", *cond["set"]]
                 if cond["train"]:
                     cmd += ["--train", *cond["train"]]
+                if timesteps:
+                    # --train is applied last: explicitly override the condition's budget.
+                    if not cond["train"]:
+                        cmd += ["--train"]
+                    cmd += [f"total_timesteps={timesteps}"]
+            if len(procs) >= max_parallel:
+                finish(procs.pop(0))
             log = RUNS / name / f"s{seed}.log"
             log.parent.mkdir(parents=True, exist_ok=True)
             fh = log.open("a" if resume else "w", encoding="utf-8")
             procs.append((run, subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=fh, stderr=subprocess.STDOUT), fh))
             print(f"started {run}: {' '.join(cmd[2:])}")
-    failed = []
-    for run, proc, fh in procs:
-        proc.wait()
-        fh.close()
-        print(f"finished {run} (exit {proc.returncode})")
-        if proc.returncode:
-            failed.append(run)
+    for entry in procs:
+        finish(entry)
     if failed:
         raise SystemExit(f"training failed: {failed}")
 
@@ -205,6 +223,7 @@ def main() -> None:
     p.add_argument("conditions", nargs="+", choices=list(CONDITIONS))
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--timesteps", type=int, default=None, help="default: TrainConfig.total_timesteps")
+    p.add_argument("--jobs", type=int, default=2, help="maximum simultaneous training runs (each uses 8 envs)")
     p.add_argument("--resume", action="store_true",
                    help="continue interrupted runs from their last checkpoint (finished runs are skipped)")
     p = sub.add_parser("evaluate")
@@ -220,7 +239,7 @@ def main() -> None:
         for name, cond in CONDITIONS.items():
             print(f"{name:<16} set: {' '.join(cond['set']) or '-'}   train: {' '.join(cond['train']) or '-'}")
     elif args.cmd == "train":
-        train(args.conditions, args.seeds, args.timesteps, args.resume)
+        train(args.conditions, args.seeds, args.timesteps, args.resume, args.jobs)
     elif args.cmd == "evaluate":
         evaluate(args.conditions, args.episodes, args.tune_episodes, args.workers)
     else:

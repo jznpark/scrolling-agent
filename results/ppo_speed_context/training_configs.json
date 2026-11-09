@@ -1,0 +1,506 @@
+{
+  "speed2/s0": {
+    "seed": 0,
+    "config": {
+      "time": {
+        "session_seconds": 120.0,
+        "dt": 0.1,
+        "step_cost": 0.01,
+        "transition_seconds": 0.2
+      },
+      "screen": {
+        "n_items": 100,
+        "cards_per_screen": 3.0,
+        "visible_fraction": 0.5,
+        "speeds": [
+          0.5,
+          1.5
+        ],
+        "columns": 1
+      },
+      "ddm": {
+        "threshold": 1.0,
+        "noise": 0.25,
+        "v0": 1.0,
+        "pv": 2.0,
+        "dt_internal": 0.01,
+        "tau_residual": 0.0,
+        "residual_in_watch": false,
+        "attention": "none",
+        "attention_beta": 1.0
+      },
+      "feed": {
+        "p": 0.3,
+        "kappa": 0.0,
+        "a0": -0.6931471805599453,
+        "a1": 1.0986122886681098,
+        "sigma_A": 0.3,
+        "m_nu": 0.0,
+        "d_nu": 0.0,
+        "sigma_nu": 0.3,
+        "m_lambda": -1.2039728043259361,
+        "sigma_lambda": 0.3
+      },
+      "estimate": {
+        "sigma_est": 0.0,
+        "noise_lambda": true,
+        "tau_learn": 0.0
+      },
+      "preview": {
+        "enabled": false,
+        "seconds": 1.0
+      },
+      "ads": {
+        "every": 0,
+        "disclosed": false,
+        "m_nu_ad": 0.0
+      },
+      "obs": {
+        "memory": "topk",
+        "top_k": 10
+      }
+    },
+    "train": {
+      "total_timesteps": 1000000,
+      "n_envs": 8,
+      "n_steps": 2048,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "learning_rate": 0.0003,
+      "lr_schedule": "linear",
+      "gamma": 0.999,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.001,
+      "target_kl": 0.02,
+      "net_arch": [
+        256,
+        256
+      ],
+      "eval_freq": 50000,
+      "checkpoint_freq": 100000,
+      "decision_steps": 5,
+      "n_eval_episodes": 10,
+      "eval_seed": 30000
+    }
+  },
+  "speed2/s1": {
+    "seed": 1,
+    "config": {
+      "time": {
+        "session_seconds": 120.0,
+        "dt": 0.1,
+        "step_cost": 0.01,
+        "transition_seconds": 0.2
+      },
+      "screen": {
+        "n_items": 100,
+        "cards_per_screen": 3.0,
+        "visible_fraction": 0.5,
+        "speeds": [
+          0.5,
+          1.5
+        ],
+        "columns": 1
+      },
+      "ddm": {
+        "threshold": 1.0,
+        "noise": 0.25,
+        "v0": 1.0,
+        "pv": 2.0,
+        "dt_internal": 0.01,
+        "tau_residual": 0.0,
+        "residual_in_watch": false,
+        "attention": "none",
+        "attention_beta": 1.0
+      },
+      "feed": {
+        "p": 0.3,
+        "kappa": 0.0,
+        "a0": -0.6931471805599453,
+        "a1": 1.0986122886681098,
+        "sigma_A": 0.3,
+        "m_nu": 0.0,
+        "d_nu": 0.0,
+        "sigma_nu": 0.3,
+        "m_lambda": -1.2039728043259361,
+        "sigma_lambda": 0.3
+      },
+      "estimate": {
+        "sigma_est": 0.0,
+        "noise_lambda": true,
+        "tau_learn": 0.0
+      },
+      "preview": {
+        "enabled": false,
+        "seconds": 1.0
+      },
+      "ads": {
+        "every": 0,
+        "disclosed": false,
+        "m_nu_ad": 0.0
+      },
+      "obs": {
+        "memory": "topk",
+        "top_k": 10
+      }
+    },
+    "train": {
+      "total_timesteps": 1000000,
+      "n_envs": 8,
+      "n_steps": 2048,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "learning_rate": 0.0003,
+      "lr_schedule": "linear",
+      "gamma": 0.999,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.001,
+      "target_kl": 0.02,
+      "net_arch": [
+        256,
+        256
+      ],
+      "eval_freq": 50000,
+      "checkpoint_freq": 100000,
+      "decision_steps": 5,
+      "n_eval_episodes": 10,
+      "eval_seed": 30000
+    }
+  },
+  "speed2/s2": {
+    "seed": 2,
+    "config": {
+      "time": {
+        "session_seconds": 120.0,
+        "dt": 0.1,
+        "step_cost": 0.01,
+        "transition_seconds": 0.2
+      },
+      "screen": {
+        "n_items": 100,
+        "cards_per_screen": 3.0,
+        "visible_fraction": 0.5,
+        "speeds": [
+          0.5,
+          1.5
+        ],
+        "columns": 1
+      },
+      "ddm": {
+        "threshold": 1.0,
+        "noise": 0.25,
+        "v0": 1.0,
+        "pv": 2.0,
+        "dt_internal": 0.01,
+        "tau_residual": 0.0,
+        "residual_in_watch": false,
+        "attention": "none",
+        "attention_beta": 1.0
+      },
+      "feed": {
+        "p": 0.3,
+        "kappa": 0.0,
+        "a0": -0.6931471805599453,
+        "a1": 1.0986122886681098,
+        "sigma_A": 0.3,
+        "m_nu": 0.0,
+        "d_nu": 0.0,
+        "sigma_nu": 0.3,
+        "m_lambda": -1.2039728043259361,
+        "sigma_lambda": 0.3
+      },
+      "estimate": {
+        "sigma_est": 0.0,
+        "noise_lambda": true,
+        "tau_learn": 0.0
+      },
+      "preview": {
+        "enabled": false,
+        "seconds": 1.0
+      },
+      "ads": {
+        "every": 0,
+        "disclosed": false,
+        "m_nu_ad": 0.0
+      },
+      "obs": {
+        "memory": "topk",
+        "top_k": 10
+      }
+    },
+    "train": {
+      "total_timesteps": 1000000,
+      "n_envs": 8,
+      "n_steps": 2048,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "learning_rate": 0.0003,
+      "lr_schedule": "linear",
+      "gamma": 0.999,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.001,
+      "target_kl": 0.02,
+      "net_arch": [
+        256,
+        256
+      ],
+      "eval_freq": 50000,
+      "checkpoint_freq": 100000,
+      "decision_steps": 5,
+      "n_eval_episodes": 10,
+      "eval_seed": 30000
+    }
+  },
+  "speed2-kappa0.9/s0": {
+    "seed": 0,
+    "config": {
+      "time": {
+        "session_seconds": 120.0,
+        "dt": 0.1,
+        "step_cost": 0.01,
+        "transition_seconds": 0.2
+      },
+      "screen": {
+        "n_items": 100,
+        "cards_per_screen": 3.0,
+        "visible_fraction": 0.5,
+        "speeds": [
+          0.5,
+          1.5
+        ],
+        "columns": 1
+      },
+      "ddm": {
+        "threshold": 1.0,
+        "noise": 0.25,
+        "v0": 1.0,
+        "pv": 2.0,
+        "dt_internal": 0.01,
+        "tau_residual": 0.0,
+        "residual_in_watch": false,
+        "attention": "none",
+        "attention_beta": 1.0
+      },
+      "feed": {
+        "p": 0.3,
+        "kappa": 0.9,
+        "a0": -0.6931471805599453,
+        "a1": 1.0986122886681098,
+        "sigma_A": 0.3,
+        "m_nu": 0.0,
+        "d_nu": 0.0,
+        "sigma_nu": 0.3,
+        "m_lambda": -1.2039728043259361,
+        "sigma_lambda": 0.3
+      },
+      "estimate": {
+        "sigma_est": 0.0,
+        "noise_lambda": true,
+        "tau_learn": 0.0
+      },
+      "preview": {
+        "enabled": false,
+        "seconds": 1.0
+      },
+      "ads": {
+        "every": 0,
+        "disclosed": false,
+        "m_nu_ad": 0.0
+      },
+      "obs": {
+        "memory": "topk",
+        "top_k": 10
+      }
+    },
+    "train": {
+      "total_timesteps": 1000000,
+      "n_envs": 8,
+      "n_steps": 2048,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "learning_rate": 0.0003,
+      "lr_schedule": "linear",
+      "gamma": 0.999,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.001,
+      "target_kl": 0.02,
+      "net_arch": [
+        256,
+        256
+      ],
+      "eval_freq": 50000,
+      "checkpoint_freq": 100000,
+      "decision_steps": 5,
+      "n_eval_episodes": 10,
+      "eval_seed": 30000
+    }
+  },
+  "speed2-kappa0.9/s1": {
+    "seed": 1,
+    "config": {
+      "time": {
+        "session_seconds": 120.0,
+        "dt": 0.1,
+        "step_cost": 0.01,
+        "transition_seconds": 0.2
+      },
+      "screen": {
+        "n_items": 100,
+        "cards_per_screen": 3.0,
+        "visible_fraction": 0.5,
+        "speeds": [
+          0.5,
+          1.5
+        ],
+        "columns": 1
+      },
+      "ddm": {
+        "threshold": 1.0,
+        "noise": 0.25,
+        "v0": 1.0,
+        "pv": 2.0,
+        "dt_internal": 0.01,
+        "tau_residual": 0.0,
+        "residual_in_watch": false,
+        "attention": "none",
+        "attention_beta": 1.0
+      },
+      "feed": {
+        "p": 0.3,
+        "kappa": 0.9,
+        "a0": -0.6931471805599453,
+        "a1": 1.0986122886681098,
+        "sigma_A": 0.3,
+        "m_nu": 0.0,
+        "d_nu": 0.0,
+        "sigma_nu": 0.3,
+        "m_lambda": -1.2039728043259361,
+        "sigma_lambda": 0.3
+      },
+      "estimate": {
+        "sigma_est": 0.0,
+        "noise_lambda": true,
+        "tau_learn": 0.0
+      },
+      "preview": {
+        "enabled": false,
+        "seconds": 1.0
+      },
+      "ads": {
+        "every": 0,
+        "disclosed": false,
+        "m_nu_ad": 0.0
+      },
+      "obs": {
+        "memory": "topk",
+        "top_k": 10
+      }
+    },
+    "train": {
+      "total_timesteps": 1000000,
+      "n_envs": 8,
+      "n_steps": 2048,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "learning_rate": 0.0003,
+      "lr_schedule": "linear",
+      "gamma": 0.999,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.001,
+      "target_kl": 0.02,
+      "net_arch": [
+        256,
+        256
+      ],
+      "eval_freq": 50000,
+      "checkpoint_freq": 100000,
+      "decision_steps": 5,
+      "n_eval_episodes": 10,
+      "eval_seed": 30000
+    }
+  },
+  "speed2-kappa0.9/s2": {
+    "seed": 2,
+    "config": {
+      "time": {
+        "session_seconds": 120.0,
+        "dt": 0.1,
+        "step_cost": 0.01,
+        "transition_seconds": 0.2
+      },
+      "screen": {
+        "n_items": 100,
+        "cards_per_screen": 3.0,
+        "visible_fraction": 0.5,
+        "speeds": [
+          0.5,
+          1.5
+        ],
+        "columns": 1
+      },
+      "ddm": {
+        "threshold": 1.0,
+        "noise": 0.25,
+        "v0": 1.0,
+        "pv": 2.0,
+        "dt_internal": 0.01,
+        "tau_residual": 0.0,
+        "residual_in_watch": false,
+        "attention": "none",
+        "attention_beta": 1.0
+      },
+      "feed": {
+        "p": 0.3,
+        "kappa": 0.9,
+        "a0": -0.6931471805599453,
+        "a1": 1.0986122886681098,
+        "sigma_A": 0.3,
+        "m_nu": 0.0,
+        "d_nu": 0.0,
+        "sigma_nu": 0.3,
+        "m_lambda": -1.2039728043259361,
+        "sigma_lambda": 0.3
+      },
+      "estimate": {
+        "sigma_est": 0.0,
+        "noise_lambda": true,
+        "tau_learn": 0.0
+      },
+      "preview": {
+        "enabled": false,
+        "seconds": 1.0
+      },
+      "ads": {
+        "every": 0,
+        "disclosed": false,
+        "m_nu_ad": 0.0
+      },
+      "obs": {
+        "memory": "topk",
+        "top_k": 10
+      }
+    },
+    "train": {
+      "total_timesteps": 1000000,
+      "n_envs": 8,
+      "n_steps": 2048,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "learning_rate": 0.0003,
+      "lr_schedule": "linear",
+      "gamma": 0.999,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.001,
+      "target_kl": 0.02,
+      "net_arch": [
+        256,
+        256
+      ],
+      "eval_freq": 50000,
+      "checkpoint_freq": 100000,
+      "decision_steps": 5,
+      "n_eval_episodes": 10,
+      "eval_seed": 30000
+    }
+  }
+}

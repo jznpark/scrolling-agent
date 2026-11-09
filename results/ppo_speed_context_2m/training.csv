@@ -1,0 +1,4 @@
+condition,seed,actual_decisions,training_elapsed_s,best_step,best_validation_return,final_validation_return
+speed2-kappa0.9-2m,0,2015232,2422,2000000,44.4695325,44.4695325
+speed2-kappa0.9-2m,1,2015232,2414,1650000,39.786496799999995,36.9438526
+speed2-kappa0.9-2m,2,2015232,2383,1600000,44.5607532,31.990744

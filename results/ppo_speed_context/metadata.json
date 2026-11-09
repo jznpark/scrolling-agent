@@ -1,0 +1,232 @@
+{
+  "conditions": {
+    "speed2": {
+      "set": [
+        "obs.memory=topk",
+        "screen.speeds=(0.5,1.5)"
+      ],
+      "train": [
+        "decision_steps=5",
+        "lr_schedule='linear'",
+        "total_timesteps=1000000",
+        "eval_seed=30000"
+      ]
+    },
+    "speed2-kappa0.9": {
+      "set": [
+        "obs.memory=topk",
+        "screen.speeds=(0.5,1.5)",
+        "feed.kappa=0.9"
+      ],
+      "train": [
+        "decision_steps=5",
+        "lr_schedule='linear'",
+        "total_timesteps=1000000",
+        "eval_seed=30000"
+      ]
+    }
+  },
+  "feed_seeds": [
+    10000,
+    10001,
+    10002,
+    10003,
+    10004,
+    10005,
+    10006,
+    10007,
+    10008,
+    10009,
+    10010,
+    10011,
+    10012,
+    10013,
+    10014,
+    10015,
+    10016,
+    10017,
+    10018,
+    10019,
+    10020,
+    10021,
+    10022,
+    10023,
+    10024,
+    10025,
+    10026,
+    10027,
+    10028,
+    10029,
+    10030,
+    10031,
+    10032,
+    10033,
+    10034,
+    10035,
+    10036,
+    10037,
+    10038,
+    10039,
+    10040,
+    10041,
+    10042,
+    10043,
+    10044,
+    10045,
+    10046,
+    10047,
+    10048,
+    10049,
+    10050,
+    10051,
+    10052,
+    10053,
+    10054,
+    10055,
+    10056,
+    10057,
+    10058,
+    10059,
+    10060,
+    10061,
+    10062,
+    10063,
+    10064,
+    10065,
+    10066,
+    10067,
+    10068,
+    10069,
+    10070,
+    10071,
+    10072,
+    10073,
+    10074,
+    10075,
+    10076,
+    10077,
+    10078,
+    10079,
+    10080,
+    10081,
+    10082,
+    10083,
+    10084,
+    10085,
+    10086,
+    10087,
+    10088,
+    10089,
+    10090,
+    10091,
+    10092,
+    10093,
+    10094,
+    10095,
+    10096,
+    10097,
+    10098,
+    10099
+  ],
+  "train_seeds": [
+    0,
+    1,
+    2
+  ],
+  "rules_only": false,
+  "models": [
+    {
+      "run": "runs/speed2/s0",
+      "best_model_sha256": "e3921f056da41edf7801358f47ba72d4dee4f46e7cf445a7cf1986d823b4a1b1",
+      "vecnormalize_sha256": "6add9d9664be2d7ddb977e3b8f6b21e65668783c3174a1be6b8d15cb838c1094"
+    },
+    {
+      "run": "runs/speed2/s0",
+      "best_model_sha256": "e3921f056da41edf7801358f47ba72d4dee4f46e7cf445a7cf1986d823b4a1b1",
+      "vecnormalize_sha256": "6add9d9664be2d7ddb977e3b8f6b21e65668783c3174a1be6b8d15cb838c1094"
+    },
+    {
+      "run": "runs/speed2/s1",
+      "best_model_sha256": "e212905dbe5190e8bab5fec9be95343886cebe7a4f4c20b7b87a164ab586ac8d",
+      "vecnormalize_sha256": "a6c0b887d5ba2fe92a5d58bc6c3bf84ee1eefeebb790cc5209ad593b222d4d9b"
+    },
+    {
+      "run": "runs/speed2/s1",
+      "best_model_sha256": "e212905dbe5190e8bab5fec9be95343886cebe7a4f4c20b7b87a164ab586ac8d",
+      "vecnormalize_sha256": "a6c0b887d5ba2fe92a5d58bc6c3bf84ee1eefeebb790cc5209ad593b222d4d9b"
+    },
+    {
+      "run": "runs/speed2/s2",
+      "best_model_sha256": "502fd37472f596826e1cd8d17f0650ee1dafbe8455ee6d1b7c88de99f6bf632c",
+      "vecnormalize_sha256": "bdcba8b0f4ed875ebe405e28646eeb3c0104c89496be00b886cb772328867899"
+    },
+    {
+      "run": "runs/speed2/s2",
+      "best_model_sha256": "502fd37472f596826e1cd8d17f0650ee1dafbe8455ee6d1b7c88de99f6bf632c",
+      "vecnormalize_sha256": "bdcba8b0f4ed875ebe405e28646eeb3c0104c89496be00b886cb772328867899"
+    },
+    {
+      "run": "runs/speed2-kappa0.9/s0",
+      "best_model_sha256": "cec0ccdc31647689d2bbac68a293380fcb95c1f397619f4812f6819d0dd2e870",
+      "vecnormalize_sha256": "ccf9949af5d4596c412405474ec6fca93aca18a5b59f7f77eff6fd6e420d5b05"
+    },
+    {
+      "run": "runs/speed2-kappa0.9/s0",
+      "best_model_sha256": "cec0ccdc31647689d2bbac68a293380fcb95c1f397619f4812f6819d0dd2e870",
+      "vecnormalize_sha256": "ccf9949af5d4596c412405474ec6fca93aca18a5b59f7f77eff6fd6e420d5b05"
+    },
+    {
+      "run": "runs/speed2-kappa0.9/s1",
+      "best_model_sha256": "fe7a44675f17587c52114c2e6570c756ff75db49b47702e340e83ae57a988252",
+      "vecnormalize_sha256": "a84715d5750bbdc6b4faef52c37e8ba8571e433383bf441553abc8dbb2da47f7"
+    },
+    {
+      "run": "runs/speed2-kappa0.9/s1",
+      "best_model_sha256": "fe7a44675f17587c52114c2e6570c756ff75db49b47702e340e83ae57a988252",
+      "vecnormalize_sha256": "a84715d5750bbdc6b4faef52c37e8ba8571e433383bf441553abc8dbb2da47f7"
+    },
+    {
+      "run": "runs/speed2-kappa0.9/s2",
+      "best_model_sha256": "b73fb9167051b9d86ff68d5d5a9b95fef4e45b88ba5614c8b93e733e68874a39",
+      "vecnormalize_sha256": "fe23ebf54f554c0c2adddbbecc3b489739243cc99a647ab3f37c9b042c737f62"
+    },
+    {
+      "run": "runs/speed2-kappa0.9/s2",
+      "best_model_sha256": "b73fb9167051b9d86ff68d5d5a9b95fef4e45b88ba5614c8b93e733e68874a39",
+      "vecnormalize_sha256": "fe23ebf54f554c0c2adddbbecc3b489739243cc99a647ab3f37c9b042c737f62"
+    }
+  ],
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.2",
+  "packages": {
+    "numpy": "2.5.4",
+    "torch": "2.15.0",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2"
+  },
+  "rho": 0.6,
+  "context_tie": "largest item id within dt",
+  "unknown_context": "excluded from index",
+  "raw_steps": "pre-action moving-down dt steps; boundary blocked presses excluded",
+  "base_commit": "9a84031030353f9ce2b8938593fa65a3c8ee0c99",
+  "branch": "feature/ppo-speed-context",
+  "source_sha256": {
+    "scripts/pipeline.py": "03931c5217b61540e1403a137f34c76dcddd0b96707566005b6019f41abb87d8",
+    "scripts/experiments/speed_context.py": "4988437908a04eb571e22c4413adbd22f28bc88434de74460864d87eb792d932",
+    "scripts/experiments/plot_speed_context.py": "a6a838822624957eca252ef6a754ef34910c3d142f8f7c0d42f0e93d7519f29b",
+    "scripts/train_ppo.py": "36c84f559a903920c5caf9cdf74e2a714086476d790a82dad7439c3463b1b3b0",
+    "src/scrolling_agent/config.py": "572f011d512f9f240fd9a13a29a4595baeeeb778e6c09990aa1f6e43064d0ca7",
+    "src/scrolling_agent/env.py": "6328be2ec6a8d1a7458977f6f1adcd06750788d41a9952f0a78f8b157d016efc",
+    "src/scrolling_agent/decision.py": "31ba7c3edc18295c109073ce6c92c23c65e6fe2bfb996ce16c08015a5c08c8cf",
+    "src/scrolling_agent/policies.py": "b32eb5089e9cb2ff365ec3ceb77c640b3c0b96d86b7d5ff75ae7c36fa346b331",
+    "src/scrolling_agent/evaluation.py": "3609918a15e465fb72001f6e4ed72e32bd9a6415ad5a880a44d1acd6d715b8b5"
+  },
+  "training_jobs": 3,
+  "excluded_attempt": "All six first attempts in the synced workspace timed out writing checkpoints; all six restarted from initialization outside cloud sync.",
+  "final_source_sha256": {
+    "scripts/pipeline.py": "d526a1e97a3bb6653b8e50a1ffc87b6765bee73766a4464ea2adc406d9dd85f7",
+    "scripts/experiments/speed_context.py": "826911a863358d5ec2dd6845510c6739b60d9650f27c8a6a6f81ecfd3e7aef6a",
+    "scripts/experiments/plot_speed_context.py": "e4b68176c25446294c7152754a7e75f5f069d96beb5edf07ae1dcc6776a1448f",
+    "scripts/experiments/audit_speed_context.py": "4757e4b7a6004e9ceff5395d918122d8c40710a0f6ca40e650c2110028335839"
+  }
+}

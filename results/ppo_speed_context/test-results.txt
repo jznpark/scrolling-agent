@@ -1,0 +1,21 @@
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+............s.                                                           [100%]
+=============================== warnings summary ===============================
+tests/test_env.py::test_gymnasium_check_env
+tests/test_grid.py::test_gymnasium_check_env_grid
+  /private/tmp/scrolling-speed-venv/lib/python3.13/site-packages/gymnasium/utils/env_checker.py:372: UserWarning: [33mWARN: A Box observation space minimum value is -infinity. This is probably too low.[0m
+    logger.warn(
+
+tests/test_env.py::test_gymnasium_check_env
+tests/test_grid.py::test_gymnasium_check_env_grid
+  /private/tmp/scrolling-speed-venv/lib/python3.13/site-packages/gymnasium/utils/env_checker.py:376: UserWarning: [33mWARN: A Box observation space maximum value is infinity. This is probably too high.[0m
+    logger.warn(
+
+tests/test_train_smoke.py::test_maskable_ppo_smoke
+  /private/tmp/scrolling-speed-venv/lib/python3.13/site-packages/matplotlib/animation.py:920: UserWarning: Animation was deleted without rendering anything. This is most likely not intended. To prevent deletion, assign the Animation to a variable, e.g. `anim`, that exists until you output the Animation using `plt.show()` or `anim.save()`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+229 passed, 1 skipped, 5 warnings in 74.07s (0:01:14)

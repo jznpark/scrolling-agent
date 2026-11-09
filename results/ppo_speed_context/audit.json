@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "episodes": 1800,
+  "unique_episode_keys": 1800,
+  "policy_seed_groups": 18,
+  "raw_down_steps": 510406,
+  "checks": [
+    "evaluation seed range",
+    "zero invalid actions",
+    "return/reference ratios",
+    "120-second time budget",
+    "complete trace files",
+    "unique raw steps",
+    "allowed speeds",
+    "context thresholds",
+    "episode and seed denominators",
+    "episode and seed slowing indices",
+    "episode and seed fast fractions"
+  ]
+}
