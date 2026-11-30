@@ -221,3 +221,18 @@ class TrainConfig:
     decision_steps: int = 1             # [TBD] hold each PPO decision up to k env steps (scrolling_agent.decision)
     n_eval_episodes: int = 10
     eval_seed: int = 10_000             # evaluation lists / DDM seeds start here (never used in training)
+    # parameter-conditional training (scrolling_agent.theta / .conditional): one policy over a parameter range
+    theta: tuple[str, ...] = ()         # [exp] parameters drawn per episode (Sobol) and given to the policy; () = off
+    film: bool = True                   # [exp] with theta: condition the hidden layers on theta (FiLM)
+    popart: bool = True                 # [exp] with theta: adaptive value normalisation (PopArt) instead of
+                                        #       VecNormalize reward scaling
+    popart_beta: float = 0.1            # [exp] PopArt statistics step per rollout
+
+    def __post_init__(self) -> None:
+        from .theta import THETA_SPACE  # local import: theta imports this module
+
+        unknown = [name for name in self.theta if name not in THETA_SPACE]
+        if unknown:
+            raise ValueError(f"unknown theta {unknown}; choose from {', '.join(THETA_SPACE)}")
+        if not 0 < self.popart_beta <= 1:
+            raise ValueError("popart_beta must be in (0, 1]")

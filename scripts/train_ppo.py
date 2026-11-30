@@ -19,6 +19,11 @@ Writes runs/<name>/:
 
 Training lists / DDM noise come from seeds seed*1000 + env index (+500 after a resume);
 evaluation uses seeds from TrainConfig.eval_seed (10000) on, so it never sees a training list.
+
+Parameter-conditional training (test D): --train "theta=('kappa','v0','fast','d_nu')" draws those model
+parameters per episode from a Sobol sequence and appends them to the observation (scrolling_agent.theta);
+the policy is FiLM-conditioned on them and its value head uses PopArt (scrolling_agent.conditional).
+Model selection then uses the first n_eval_episodes points of the plain Sobol sequence, one per list.
 """
 
 from __future__ import annotations
@@ -37,6 +42,7 @@ from scrolling_agent import ScrollingEnv, TrainConfig
 from scrolling_agent.cli import add_config_args, config_from_args, train_overrides
 from scrolling_agent.config import config_from_dict
 from scrolling_agent.decision import DecisionInterval
+from scrolling_agent.theta import ConditionalEnv, sobol_points
 
 
 class CycleSeeds(gym.Wrapper):
@@ -51,6 +57,12 @@ class CycleSeeds(gym.Wrapper):
         seed = self._seeds[self._k % len(self._seeds)]
         self._k += 1
         return self.env.reset(seed=seed, options=options)
+
+
+def wrap_env(env: gym.Env, k: int, theta: tuple[str, ...], thetas: list[dict] | None = None) -> gym.Env:
+    """Decision interval (k > 1), then theta per episode (if any) on the outside."""
+    env = DecisionInterval(env, k) if k > 1 else env
+    return ConditionalEnv(env, theta, thetas) if theta else env
 
 
 def replace_file(src: Path, dst: Path, attempts: int = 20) -> None:
@@ -108,6 +120,8 @@ def main() -> None:
     args = parser.parse_args()
 
     from sb3_contrib import MaskablePPO
+
+    from scrolling_agent.conditional import FiLMPolicy, PopArtMaskablePPO
     from sb3_contrib.common.maskable.callbacks import MaskableEvalCallback
     from stable_baselines3.common.callbacks import BaseCallback
     from stable_baselines3.common.env_util import make_vec_env
@@ -138,20 +152,22 @@ def main() -> None:
         )
 
     # a resumed run draws fresh training lists; +500 stays clear of other seeds and of evaluation
-    hold = ({"wrapper_class": DecisionInterval, "wrapper_kwargs": {"k": train.decision_steps}}
-            if train.decision_steps > 1 else {})  # learning side: decide at most every k env steps
+    # learning side: decide at most every k env steps; with theta, a new parameter set every episode
+    popart = bool(train.theta) and train.popart  # PopArt replaces VecNormalize's reward scaling
     venv = make_vec_env(ScrollingEnv, n_envs=train.n_envs, seed=seed * 1000 + (500 if start else 0),
-                        env_kwargs={"config": cfg}, vec_env_cls=SubprocVecEnv, **hold)
+                        env_kwargs={"config": cfg}, vec_env_cls=SubprocVecEnv, wrapper_class=wrap_env,
+                        wrapper_kwargs={"k": train.decision_steps, "theta": train.theta})
     if start:
         venv = VecNormalize.load(str(start[1]), venv)
-        venv.training, venv.norm_reward = True, True
+        venv.training, venv.norm_reward = True, not popart
     else:
-        venv = VecNormalize(venv, norm_obs=True, norm_reward=True, gamma=train.gamma)
+        venv = VecNormalize(venv, norm_obs=True, norm_reward=not popart, gamma=train.gamma)
 
     eval_seeds = list(range(train.eval_seed, train.eval_seed + train.n_eval_episodes))
+    eval_thetas = sobol_points(train.theta, train.n_eval_episodes) if train.theta else None
     def make_eval_env():
         env = CycleSeeds(ScrollingEnv(cfg), eval_seeds)
-        return Monitor(DecisionInterval(env, train.decision_steps) if train.decision_steps > 1 else env)
+        return Monitor(wrap_env(env, train.decision_steps, train.theta, eval_thetas))
 
     eval_env = DummyVecEnv([make_eval_env])
     eval_env = VecNormalize(eval_env, training=False, norm_reward=False)
@@ -182,8 +198,9 @@ def main() -> None:
         callback_on_new_best=SaveVecNormalize(),
     )
 
+    algo = PopArtMaskablePPO if train.theta else MaskablePPO
     if start:
-        model = MaskablePPO.load(start[0], env=venv, device="cpu", tensorboard_log=str(run_dir / "tb"))
+        model = algo.load(start[0], env=venv, device="cpu", tensorboard_log=str(run_dir / "tb"))
         history = run_dir / "evaluations.npz"
         if history.exists():  # keep the evaluation history and the best score so far
             old = np.load(history)
@@ -197,8 +214,12 @@ def main() -> None:
         remaining = max(train.total_timesteps - model.num_timesteps, 0)
         reset = False
     else:
-        model = MaskablePPO(
-            "MlpPolicy",
+        policy, policy_kwargs = "MlpPolicy", {"net_arch": list(train.net_arch)}
+        if train.theta:
+            policy = FiLMPolicy
+            policy_kwargs.update(theta_dim=len(train.theta), film=train.film, popart=train.popart)
+        model = algo(
+            policy,
             venv,
             n_steps=train.n_steps,
             batch_size=train.batch_size,
@@ -208,13 +229,15 @@ def main() -> None:
             gae_lambda=train.gae_lambda,
             ent_coef=train.ent_coef,
             target_kl=train.target_kl,
-            policy_kwargs={"net_arch": list(train.net_arch)},
+            policy_kwargs=policy_kwargs,
             tensorboard_log=str(run_dir / "tb"),
             seed=seed,
             device="cpu",
             verbose=1,
         )
         remaining, reset = train.total_timesteps, True
+    if train.theta:
+        model.popart_beta = train.popart_beta
     model.learn(total_timesteps=remaining, callback=[eval_cb, SaveCheckpoint()], tb_log_name="ppo",
                 reset_num_timesteps=reset)
     model.save(run_dir / "final_model.zip")

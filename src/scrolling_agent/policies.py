@@ -96,13 +96,19 @@ class GreedyKnown:
 
 
 class PPOPolicy:
-    """A trained MaskablePPO model with its VecNormalize observation statistics."""
+    """A trained MaskablePPO model with its VecNormalize observation statistics.
 
-    def __init__(self, model, vecnormalize=None, deterministic: bool = True, decision_steps: int = 1):
+    A parameter-conditional model (`theta` names) also sees theta, read from the environment's config,
+    so it can be played in any environment whose parameters lie in its training range.
+    """
+
+    def __init__(self, model, vecnormalize=None, deterministic: bool = True, decision_steps: int = 1,
+                 theta: tuple[str, ...] = ()):
         self.model = model
         self.vecnormalize = vecnormalize
         self.deterministic = deterministic
         self.decision_steps = decision_steps
+        self.theta = tuple(theta)
         self._hold = None
         if decision_steps > 1:
             from .decision import DecisionHold
@@ -122,17 +128,28 @@ class PPOPolicy:
         stored = json.loads(cfg_file.read_text()) if cfg_file.exists() else {}
         cfg = config_from_dict(stored["config"]) if "config" in stored else None
         decision_steps = int(stored.get("train", {}).get("decision_steps", 1))
+        theta = tuple(stored.get("train", {}).get("theta", ()))
         vecnormalize = None
         if stats.exists():
-            vecnormalize = VecNormalize.load(str(stats), DummyVecEnv([lambda: ScrollingEnv(cfg)]))
+            def make():
+                from .theta import ConditionalEnv
+
+                env = ScrollingEnv(cfg)
+                return ConditionalEnv(env, theta) if theta else env
+
+            vecnormalize = VecNormalize.load(str(stats), DummyVecEnv([make]))
             vecnormalize.training = False
-        return cls(model, vecnormalize, deterministic, decision_steps)
+        return cls(model, vecnormalize, deterministic, decision_steps, theta)
 
     def __call__(self, env: ScrollingEnv) -> int:
         return self._hold(env) if self._hold is not None else self._decide(env)
 
     def _decide(self, env: ScrollingEnv) -> int:
         obs = env.observe()
+        if self.theta:
+            from .theta import theta_features
+
+            obs = np.concatenate([obs, theta_features(self.theta, env.cfg)]).astype(np.float32)
         if self.vecnormalize is not None:
             obs = self.vecnormalize.normalize_obs(obs)
         action, _ = self.model.predict(obs, action_masks=env.action_masks(), deterministic=self.deterministic)

@@ -93,6 +93,24 @@ CONDITIONS: dict[str, dict[str, list[str]]] = {
 # B9 (2026-11-26) the clustered B/C conditions again with B6's training: 5M decisions, best model on 30 lists
 B9_LONG = ["b7-recent-k0.9", "b8-v0.5-f1.5", "b8-v2-f1.5", "b8-v0.5-f1", "b8-v1-f1", "b8-v2-f1", "c9-dnu-k0.9"]
 CONDITIONS.update({f"{name}-5m": {"set": list(CONDITIONS[name]["set"]), "train": _5M30} for name in B9_LONG})
+# D (2026-11-30) one parameter-conditional PPO over kappa (same items reordered), v0, fast speed and d_nu.
+# Training draws theta per episode (Sobol, FiLM, PopArt); "dc@<condition>" plays that one model in a condition.
+D_THETA = ("kappa", "v0", "fast", "d_nu")
+D_TARGETS = ["reorder-k0", "reorder-k0.9", "b8-v0.5-f1.5", "b8-v2-f1.5", "b8-v0.5-f1", "b8-v1-f1", "b8-v2-f1",
+             "c9-dnu-k0", "c9-dnu-k0.9"]
+D_KAPPA_SWEEP = [0.3, 0.5, 0.7, 0.8]  # with reorder-k0 / reorder-k0.9: kappa 0 ... 0.9 at the draft perception
+CONDITIONS["dc-train"] = {"set": [*_TOPK, *_TWO, "feed.reorder_kappa=0.0"],
+                          "train": [*_K5, "total_timesteps=20000000", "n_eval_episodes=30", "eval_freq=200000",
+                                    f"theta={D_THETA!r}"]}
+CONDITIONS.update({f"dc@{name}": {"set": list(CONDITIONS[name]["set"]), "train": [], "model": "dc-train"}
+                   for name in D_TARGETS})
+CONDITIONS.update({f"dc@k{k:g}": {"set": [*_TOPK, *_TWO, f"feed.reorder_kappa={k}"], "train": [], "model": "dc-train"}
+                   for k in D_KAPPA_SWEEP})
+
+
+def model_dir(name: str) -> Path:
+    """Folder with the s*/ PPO runs played in condition `name` (its own, or the conditional model's)."""
+    return RUNS / CONDITIONS[name].get("model", name)
 TABLE_COLUMNS = ["pct_of_ref", "return", "n_understood", "n_clicks", "revisit_clicks", "rewatch_clicks", "n_short_bouts",
                  "time_watch", "time_transition", "time_stay", "max_item_seen"]
 
@@ -114,6 +132,9 @@ def train(names: list[str], seeds: list[int], timesteps: int | None, resume: boo
     procs = []
     for name in names:
         cond = CONDITIONS[name]
+        if "model" in cond:
+            print(f"skip {name}: evaluation-only condition, train {cond['model']}")
+            continue
         for seed in seeds:
             run = f"{name}/s{seed}"
             cmd = [sys.executable, str(ROOT / "scripts" / "train_ppo.py"), "--name", run]
@@ -182,7 +203,7 @@ def evaluate(names: list[str], episodes: int, tune_episodes: int, workers: int) 
             t0 = time.perf_counter()
             rho_own = rho_fixed if name == "base" else tune_rho(pool, name, tune_episodes)
             specs = [("greedy-fixed", "", ("greedy", rho_fixed)), ("greedy-rechosen", "", ("greedy", rho_own))]
-            for run in sorted((RUNS / name).glob("s*/best_model.zip")):
+            for run in sorted(model_dir(name).glob("s*/best_model.zip")):
                 for kind in ("ppo-det", "ppo-sto"):
                     specs.append((kind, run.parent.name, (kind, str(run.parent))))
             jobs = [(name, spec, chunk) for _, _, spec in specs for chunk in chunks]

@@ -13,6 +13,8 @@ Variants, because a held decision repeats its speed for up to 5 steps:
 
 Run (from the repository root, PYTHONPATH pointing at src):
     python scripts/experiments/speed_context.py --runs runs/speed2 runs/speed2-k0.9 --episodes 100
+A pipeline condition with a "model" (e.g. runs/dc@reorder-k0.9) plays that model's runs in the condition's
+environment instead of the environment stored with the run.
 Writes <out>/seed_summary.csv and <out>/summary.md.
 """
 
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib.util
 import json
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -34,6 +37,23 @@ from scrolling_agent.evaluation import run_episode
 from scrolling_agent.policies import PPOPolicy
 
 EVAL_SEED = 10_000
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _pipeline():
+    spec = importlib.util.spec_from_file_location("pipeline", ROOT / "scripts" / "pipeline.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def runs_and_config(cond: Path) -> tuple[Path, list[str] | None]:
+    """Folder with the s*/ runs to play, and the condition's overrides when they replace the runs' own config."""
+    pipeline = _pipeline()
+    spec = pipeline.CONDITIONS.get(cond.name, {})
+    if "model" in spec:
+        return pipeline.model_dir(cond.name), list(spec["set"])
+    return cond, None
 VARIANTS = ["all", "decisions", "fresh", "within1s", "unambiguous"]
 
 
@@ -97,9 +117,14 @@ def index(counts: dict, name: str) -> float:
 
 
 def play(job: tuple) -> dict:
-    run, seeds = job
-    stored = json.loads((Path(run) / "config.json").read_text())
-    cfg = config_from_dict(stored["config"])
+    run, seeds, overrides = job
+    if overrides is None:
+        cfg = config_from_dict(json.loads((Path(run) / "config.json").read_text())["config"])
+    else:
+        from scrolling_agent.cli import apply_overrides
+        from scrolling_agent.config import Config
+
+        cfg = apply_overrides(Config(), overrides)
     total: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])
     for s in seeds:
         rec = SpeedRecorder(PPOPolicy.load(run, "best", deterministic=False))
@@ -123,9 +148,10 @@ def main() -> None:
     rows = []
     with ProcessPoolExecutor(args.workers) as pool:
         for cond in args.runs:
-            for run in sorted(cond.glob("s*/best_model.zip")):
+            folder, overrides = runs_and_config(cond)
+            for run in sorted(folder.glob("s*/best_model.zip")):
                 total: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])
-                for part in pool.map(play, [(str(run.parent), c) for c in chunks]):
+                for part in pool.map(play, [(str(run.parent), c, overrides) for c in chunks]):
                     for k, (slow, n) in part.items():
                         total[k][0] += slow
                         total[k][1] += n
