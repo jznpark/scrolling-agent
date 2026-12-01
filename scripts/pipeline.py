@@ -93,6 +93,10 @@ CONDITIONS: dict[str, dict[str, list[str]]] = {
 # B9 (2026-11-26) the clustered B/C conditions again with B6's training: 5M decisions, best model on 30 lists
 B9_LONG = ["b7-recent-k0.9", "b8-v0.5-f1.5", "b8-v2-f1.5", "b8-v0.5-f1", "b8-v1-f1", "b8-v2-f1", "c9-dnu-k0.9"]
 CONDITIONS.update({f"{name}-5m": {"set": list(CONDITIONS[name]["set"]), "train": _5M30} for name in B9_LONG})
+# E1 (2026-12-01) the three main clustered conditions with 20M decisions: does PPO still improve after 5M?
+_20M30 = [*_K5, "total_timesteps=20000000", "n_eval_episodes=30", "eval_freq=200000"]
+E_LONG = {"e1-k0.9-20m": "b6-k0.9-5m", "e1-reorder-k0.9-20m": "b6-reorder-k0.9-5m", "e1-c9-dnu-k0.9-20m": "c9-dnu-k0.9"}
+CONDITIONS.update({name: {"set": list(CONDITIONS[src]["set"]), "train": _20M30} for name, src in E_LONG.items()})
 # D (2026-11-30) one parameter-conditional PPO over kappa (same items reordered), v0, fast speed and d_nu.
 # Training draws theta per episode (Sobol, FiLM, PopArt); "dc@<condition>" plays that one model in a condition.
 D_THETA = ("kappa", "v0", "fast", "d_nu")
