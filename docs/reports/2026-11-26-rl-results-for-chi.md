@@ -5,6 +5,7 @@
 - 브랜치: `feature/rl-tests-a`. 수치는 모두 아래 "출처" 보고서에서 가져왔습니다.
 - **11-26 갱신:** B9(몰린 피드 조건 7개 5M 학습) 결과를 6장에 넣고, 0·4·5장을 고쳤습니다.
 - **11-30 갱신:** D(파라미터 조건부 PPO 하나로 모든 조건) 결과를 6-1장에 넣고, 5·7장과 출처를 고쳤습니다. 결론 0~3은 바뀌지 않습니다.
+- **12-02 갱신:** E1(주요 몰린 조건 3개 20M 학습) 결과를 6-2장에 넣고, 5·7장과 출처를 고쳤습니다. 주 수치는 5M을 유지합니다.
 
 ## 0. 핵심 결론 세 가지
 
@@ -147,10 +148,12 @@ PPO는 덜 이해하고 덜 클릭하는데도 더 오래 봅니다. 좋은 구�
 - **여러 몰린 피드 조건으로 일반화:** "Across eight clustered-feed conditions that varied perception (v0, fast speed), thumbnail legibility (d_ν) and observation, PPO trained for 5M decisions always exceeded the slow-only rule (+1.5 to +4.5 points) and came within 0–5 points of the best context-dependent speed rule; its slow-down index was positive in all 24 runs (condition means 0.16–0.45)."
 - **규칙 쪽 근거:** "A rule that sped up after a low-value item helped only on clustered feeds (55.7% vs. 51.9% for the slow-only rule), not on shuffled feeds (47.0% vs. 50.9%)."
 - **썸네일이 애매한 좋은 콘텐츠:** "When promising items were harder to read from their thumbnails (d_ν = −0.5, shuffled order), PPO exceeded all tuned rules (45.0% vs. 42.0%; +3.0, SE 0.4) by pausing to read the screen (16 s per session vs. 0.3 s for the default rule) and clicking less."
+- **학습량 견고성 (E1):** "Training four times longer (20M decisions) left the behavioural pattern unchanged: the slow-down index stayed positive in all nine runs (0.31–0.48), and policies opened fewer items and scrolled back to passed high-value items more often. When hard-to-read promising items were also clustered, the longer-trained policy exceeded the best tuned rule (50.0% vs. 45.6%; +4.4, SE 1.1)."
 
 ### 쓰면 안 되는 주장
 
-- "PPO가 규칙보다 낫다"는 일반화. 이긴 조건은 C9 섞임 하나입니다.
+- "PPO가 규칙보다 낫다"는 일반화. 이긴 조건은 C9 섞임(1M)과 C9 몰림(20M) 둘입니다. 둘 다 알아보기 어려운 좋은 아이템 조건입니다.
+- 20M 결과로 "학습할수록 점수가 오른다"고 쓰는 것. 같은 아이템 몰림은 20M에서 오르지 않았고(55.3 → 53.8), 학습률 일정 효과와 섞여 있습니다(6-2장).
 - "이해 **직후**에 늦춘다". 새 결정만 세도 값이 같고, 직후 첫 결정만 세도 더 커지지 않습니다.
 - 주의 분산 +9.8점을 PPO의 이득으로 쓰는 것. 멈춤 규칙과 같습니다.
 - 1M 몰린 피드 결과(43.4%, 34.5%)를 PPO의 최종 성능으로 쓰는 것. 학습량 부족이었습니다.
@@ -214,10 +217,26 @@ PPO는 덜 이해하고 덜 클릭하는데도 더 오래 봅니다. 좋은 구�
 - **CHI에서는** 행동과 점수 주장을 전용 PPO(B6·B9)로 유지합니다. 조건부 PPO는 "시도했으나 전용 정책 수준에 못 미쳤다"로만 씁니다.
   - 영어 초안: "A single parameter-conditional policy (Sobol-sampled θ, FiLM, PopArt, KL-limited PPO; 20M decisions) stayed 7–12 points below the condition-specific policies on all nine conditions, so behavioural analyses use the condition-specific policies."
 
+## 6-2. E1 — 주요 몰린 조건 3개를 20M 학습
+
+- B6·B9와 설정이 같고 학습량만 4배(20M 결정, seed 3개)입니다.
+- 자세한 내용: `docs/reports/2026-12-02-rl-tests-e1.md`
+
+| 조건 | 5M | 20M | 20M − 5M (SE) | 20M − 가장 좋은 규칙 (SE) | 늦추기 지수 5M → 20M |
+|---|---:|---:|---:|---:|---|
+| 생성 몰림 (`b6-k0.9`) | 43.6 | 45.2 | +1.7 (0.6) | −0.6 (1.0) | 0.28 → 0.34 |
+| 같은 아이템 몰림 (`b6-reorder-k0.9`) | 55.3 | 53.8 | −1.5 (0.8) | −1.9 (0.8) | 0.34 → 0.39 |
+| C9 κ0.9 (`c9-dnu-k0.9`) | 45.4 | 50.0 | **+4.6 (0.9)** | **+4.4 (1.1)** | 0.45 → 0.40 |
+
+- **행동은 그대로이거나 더 뚜렷해졌습니다.** 늦추기 지수는 9개 run 모두 양수입니다. 세 조건 모두 클릭이 줄고(최대 −3.5회), 되돌아가 열기가 늘었습니다(+1.2 ~ +3.8회). 되돌아가기는 seed 간 차이가 큽니다.
+- **C9 κ0.9에서는 PPO가 가장 좋은 규칙을 넘었습니다.** 같은 아이템 몰림에서는 20M이 5M보다 오르지 않았습니다.
+- 최고 모델은 학습 마지막 10% 안에서 나왔습니다. 데이터 양과 학습률 일정의 효과를 나눌 수 없습니다.
+- **CHI에서는** 주 수치를 5M으로 두고, E1을 행동의 견고성 근거와 C9 κ0.9 결과로 씁니다.
+
 ## 7. 한계 (Limitations에 쓸 내용)
 
 - 학습 seed는 조건마다 3개입니다. 늦추기 지수의 seed 간 차이가 큽니다(예: 0.05~0.25). 방향은 몰린 피드에서 모든 seed가 같습니다.
-- 5M에서도 학습 곡선이 오르고 있어 수렴하지 않았습니다.
+- 5M에서도 학습 곡선이 오르고 있어 수렴하지 않았습니다. 20M(E1)에서는 조건에 따라 +1.7 ~ +4.6점 또는 −1.5점이었고, 최고 모델은 5M·20M 모두 학습률이 0에 가까운 끝부분에서 나왔습니다.
 - 비교 규칙은 작은 격자에서 맞췄습니다. 더 좋은 규칙이 있을 수 있습니다.
 - 두 속도 값(0.5, 1.5)과 κ 0.9는 실험용 설정입니다. 합의 설정은 한 속도(0.5)입니다.
 - 결정 간격 0.5초는 학습을 위한 선택입니다. 사람의 결정 간격과 맞춘 값이 아닙니다.
@@ -236,4 +255,5 @@ PPO는 덜 이해하고 덜 클릭하는데도 더 오래 봅니다. 좋은 구�
 | `docs/reports/2026-11-25-rl-tests-fair-rules.md` | 모든 조건을 맞춘 규칙과 다시 비교 |
 | `docs/reports/2026-11-26-rl-tests-b9.md` | B9: 몰린 피드 조건 7개 5M |
 | `docs/reports/2026-11-30-rl-tests-d.md` | D: 파라미터 조건부 PPO (Sobol θ, FiLM, PopArt) |
+| `docs/reports/2026-12-02-rl-tests-e1.md` | E1: 주요 몰린 조건 3개 20M |
 | 수업 폴더 `21-CHI-초안/01-PPO-강화학습-결과보고.md` | 11-06까지의 PPO 개발 과정 |
