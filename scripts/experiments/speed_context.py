@@ -116,6 +116,15 @@ def index(counts: dict, name: str) -> float:
     return good[0] / good[1] - bad[0] / bad[1]
 
 
+def load_policy(run: str | Path):
+    """The MLP MaskablePPO, or the masked RecurrentPPO when the run stores an LSTM (test E2)."""
+    if "lstm_hidden_size" in json.loads((Path(run) / "config.json").read_text()):
+        from scrolling_agent.recurrent import RecurrentPPOPolicy
+
+        return RecurrentPPOPolicy.load(run, "best", deterministic=False)
+    return PPOPolicy.load(run, "best", deterministic=False)
+
+
 def play(job: tuple) -> dict:
     run, seeds, overrides = job
     if overrides is None:
@@ -127,7 +136,7 @@ def play(job: tuple) -> dict:
         cfg = apply_overrides(Config(), overrides)
     total: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])
     for s in seeds:
-        rec = SpeedRecorder(PPOPolicy.load(run, "best", deterministic=False))
+        rec = SpeedRecorder(load_policy(run))
         run_episode(ScrollingEnv(cfg), rec, seed=s)
         for k, (slow, n) in rec.counts.items():
             total[k][0] += slow

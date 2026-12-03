@@ -5,6 +5,7 @@
 - 브랜치: `feature/rl-tests-a`. 수치는 모두 아래 "출처" 보고서에서 가져왔습니다.
 - **11-26 갱신:** B9(몰린 피드 조건 7개 5M 학습) 결과를 6장에 넣고, 0·4·5장을 고쳤습니다.
 - **11-30 갱신:** D(파라미터 조건부 PPO 하나로 모든 조건) 결과를 6-1장에 넣고, 5·7장과 출처를 고쳤습니다. 결론 0~3은 바뀌지 않습니다.
+- **12-03 갱신:** E2(LSTM 기억 정책 파일럿) 결과를 6-2장에 넣고, 출처를 고쳤습니다. 결론 0~3은 바뀌지 않습니다.
 
 ## 0. 핵심 결론 세 가지
 
@@ -214,6 +215,22 @@ PPO는 덜 이해하고 덜 클릭하는데도 더 오래 봅니다. 좋은 구�
 - **CHI에서는** 행동과 점수 주장을 전용 PPO(B6·B9)로 유지합니다. 조건부 PPO는 "시도했으나 전용 정책 수준에 못 미쳤다"로만 씁니다.
   - 영어 초안: "A single parameter-conditional policy (Sobol-sampled θ, FiLM, PopArt, KL-limited PPO; 20M decisions) stayed 7–12 points below the condition-specific policies on all nine conditions, so behavioural analyses use the condition-specific policies."
 
+## 6-2. E2 — LSTM(기억하는 정책) 파일럿 (12-03 추가)
+
+- 과거 흐름을 기억하는 LSTM 정책(hidden 128, 입력은 기존 관측 그대로)을 `reorder-k0.9`에서 MLP와 같은 설정으로 학습했습니다. 행동 가리기는 마스크를 관측에 실어 유지했습니다.
+- 자세한 내용: `docs/reports/2026-12-03-lstm-pilot.md`
+
+| | 1M | 5M | 늦추기 지수 (1M → 5M) |
+|---|---:|---:|---|
+| LSTM | 39.0 | 50.0 | 0.10 → 0.18 |
+| MLP (B6) | 43.4 | 55.3 | 0.18 → 0.34 |
+
+- **두 학습량 모두 점수와 늦추기 지수가 MLP보다 낮습니다.** seed 3개 전부 같은 방향이고, 1M→5M 상승 폭이 MLP와 같아(+11.0 vs +11.9) 더 학습해도 따라잡는다고 볼 근거가 없습니다.
+- B7(관측에 최근 맥락)과 합치면: 맥락을 손으로 넣어도, 스스로 기억하게 해도 효과가 없습니다. **몰린 피드의 남은 열세는 맥락 기억 부족이 아니라 긴 에피소드에서의 학습 효율 문제로 보입니다.**
+- **CHI에서는** "기억 없는 정책으로도 맥락 행동(늦추기·되돌아가기)이 창발한다"는 주장을 강화하는 통제 실험으로 씁니다.
+  - 영어 초안: "A recurrent (LSTM) policy given the same observation did not change this picture: it stayed 4–5 points below the memoryless policy at both 1M and 5M decisions, and its slow-down index remained at half the MLP's level (0.18 vs 0.34 at 5M). Together with the hand-crafted recency features (B7), this suggests the observation already carries the context that matters, and the emergent context-sensitive behaviours do not depend on an explicit memory."
+  - 쓰면 안 되는 주장: "LSTM이 원리적으로 못 한다"(조건 1개, MLP용 하이퍼파라미터), "기억이 전혀 필요 없다"(잊지 않는 MVP 설계에서의 결과).
+
 ## 7. 한계 (Limitations에 쓸 내용)
 
 - 학습 seed는 조건마다 3개입니다. 늦추기 지수의 seed 간 차이가 큽니다(예: 0.05~0.25). 방향은 몰린 피드에서 모든 seed가 같습니다.
@@ -236,4 +253,5 @@ PPO는 덜 이해하고 덜 클릭하는데도 더 오래 봅니다. 좋은 구�
 | `docs/reports/2026-11-25-rl-tests-fair-rules.md` | 모든 조건을 맞춘 규칙과 다시 비교 |
 | `docs/reports/2026-11-26-rl-tests-b9.md` | B9: 몰린 피드 조건 7개 5M |
 | `docs/reports/2026-11-30-rl-tests-d.md` | D: 파라미터 조건부 PPO (Sobol θ, FiLM, PopArt) |
+| `docs/reports/2026-12-03-lstm-pilot.md` | E2: LSTM(기억하는 정책) 파일럿 |
 | 수업 폴더 `21-CHI-초안/01-PPO-강화학습-결과보고.md` | 11-06까지의 PPO 개발 과정 |
